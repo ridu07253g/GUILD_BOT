@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RIDUU · Premium TCP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    @property --angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Rajdhani', sans-serif;
+      background: #05030a;
+      color: #f6f4ff;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+    #stars-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    .cursor-glow {
+      position: fixed; width: 320px; height: 320px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,46,147,0.16) 0%, rgba(139,92,246,0.08) 45%, transparent 70%);
+      pointer-events: none; z-index: 1; transform: translate(-50%, -50%); left: -400px; top: -400px;
+    }
+    .aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .aurora span { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.22; animation: floatBlob 14s ease-in-out infinite alternate; }
+    .aurora span:nth-child(1) { width: 300px; height: 300px; background: #ff2e93; top: -90px; left: -90px; }
+    .aurora span:nth-child(2) { width: 290px; height: 290px; background: #7c3aed; bottom: -80px; right: -90px; animation-delay: -5s; }
+    .aurora span:nth-child(3) { width: 220px; height: 220px; background: #00e5ff; top: 44%; left: 56%; animation-delay: -9s; opacity: 0.14; }
+    @keyframes floatBlob { from { transform: translate(0,0) scale(1); } to { transform: translate(45px,65px) scale(1.25); } }
+
+    /* ===== ENTRY ===== */
+    #entry {
+      position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+      padding: 20px; transition: opacity .55s, visibility .55s;
+      background: radial-gradient(circle at 50% 25%, rgba(255,46,147,0.12), transparent 60%);
+    }
+    #entry.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .entry-inner { position: relative; z-index: 2; text-align: center; width: min(430px, 100%); }
+    .logo-section { text-align: center; margin-bottom: 28px; position: relative; }
+    .logo-glow {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 340px; height: 150px;
+      background: radial-gradient(ellipse, rgba(255,46,147,0.28) 0%, rgba(124,58,237,0.16) 55%, transparent 75%);
+      filter: blur(24px); pointer-events: none; z-index: -1;
+      animation: glowBreath 3.5s ease-in-out infinite alternate;
+    }
+    @keyframes glowBreath {
+      from { opacity: 0.65; transform: translate(-50%,-50%) scale(0.92); }
+      to   { opacity: 1;    transform: translate(-50%,-50%) scale(1.15); }
+    }
+    .main-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(3.1rem, 15.5vw, 5.1rem);
+      font-weight: 900;
+      letter-spacing: 7px;
+      color: #fff;
+      line-height: 1;
+      position: relative;
+      display: inline-block;
+      text-shadow: 0 0 12px #ff2e93, 0 0 28px #a855f7, 0 0 56px rgba(255,46,147,0.65), 0 0 95px rgba(0,229,255,0.35);
+      animation: neonPulse 2.8s ease-in-out infinite alternate, flicker 7s infinite;
+    }
+    @keyframes neonPulse {
+      from { text-shadow: 0 0 10px #ff2e93, 0 0 24px #a855f7, 0 0 46px rgba(255,46,147,0.55); }
+      to   { text-shadow: 0 0 18px #ff2e93, 0 0 38px #00e5ff, 0 0 68px rgba(168,85,247,0.75); }
+    }
+    @keyframes flicker { 0%,94%,100% { opacity: 1; } 95% { opacity: .55; } 96% { opacity: 1; } 97% { opacity: .42; } 98% { opacity: 1; } }
+    .main-title::before, .main-title::after {
+      content: attr(data-text); position: absolute; inset: 0; opacity: 0; pointer-events: none;
+    }
+    .main-title::before { color: #00e5ff; text-shadow: none; animation: glitch1 6s infinite; }
+    .main-title::after  { color: #ff2e93; text-shadow: none; animation: glitch2 6s infinite; }
+    @keyframes glitch1 {
+      0%,92%,100% { opacity: 0; transform: none; }
+      93% { opacity: .8; transform: translate(-4px,1px); clip-path: inset(10% 0 55% 0); }
+      95% { opacity: .8; transform: translate(3px,-1px); clip-path: inset(55% 0 10% 0); }
+      97% { opacity: 0; }
+    }
+    @keyframes glitch2 {
+      0%,92%,100% { opacity: 0; transform: none; }
+      94% { opacity: .7; transform: translate(4px,-1px); clip-path: inset(40% 0 30% 0); }
+      96% { opacity: .7; transform: translate(-3px,2px); clip-path: inset(5% 0 70% 0); }
+      97% { opacity: 0; }
+    }
+    .subtitle {
+      font-family: 'Orbitron', sans-serif; font-size: clamp(0.84rem, 3.5vw, 1.05rem); font-weight: 500;
+      letter-spacing: 4px; margin-top: 12px;
+      background: linear-gradient(90deg, #ff2e93, #00e5ff, #c084fc, #ff2e93); background-size: 220% auto;
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+      animation: shine 4.5s linear infinite; filter: drop-shadow(0 0 10px rgba(255,46,147,0.45));
+    }
+    @keyframes shine { to { background-position: 220% center; } }
+    .tagline { font-size: .96rem; color: #a79ec2; margin: 16px auto 0; letter-spacing: 1.2px; max-width: 330px; line-height: 1.45; }
+    .entry-pills { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 22px 0 26px; }
+    .pill {
+      padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .6px;
+      border: 1px solid rgba(255,46,147,.32); background: rgba(124,58,237,.14); color: #f5d0fe;
+      box-shadow: 0 0 14px rgba(124,58,237,.16);
+    }
+    .enter-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; max-width: 290px; padding: 15px 24px; border: none; border-radius: 50px; cursor: pointer;
+      font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: .9rem; letter-spacing: 2.5px; color: #fff;
+      background: linear-gradient(135deg, #ff2e93 0%, #9333ea 55%, #00b8ff 100%);
+      box-shadow: 0 0 26px rgba(255,46,147,.48), 0 6px 20px rgba(0,0,0,.45);
+      animation: btnPulse 2.6s ease-in-out infinite; position: relative; overflow: hidden;
+    }
+    @keyframes btnPulse {
+      0%,100% { box-shadow: 0 0 20px rgba(255,46,147,.42), 0 6px 18px rgba(0,0,0,.4); }
+      50%     { box-shadow: 0 0 38px rgba(0,229,255,.65), 0 6px 22px rgba(0,0,0,.5); }
+    }
+    .enter-btn::after {
+      content: ''; position: absolute; top: 0; left: -80%; width: 50%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.38), transparent); transition: left .45s;
+    }
+    .enter-btn:hover::after, .enter-btn:active::after { left: 130%; }
+    .enter-btn:active { transform: scale(.97); }
+    .entry-note { margin-top: 14px; font-size: .75rem; color: #7b7296; letter-spacing: 1.8px; }
+
+    /* ===== APP ===== */
+    #app { position: relative; z-index: 2; min-height: 100vh; display: none; }
+    #app.show { display: block; animation: viewIn .55s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes viewIn {
+      from { opacity: 0; transform: translateY(20px); filter: blur(4px); }
+      to   { opacity: 1; transform: none; filter: none; }
+    }
+    header {
+      position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px;
+      padding: 14px 16px; backdrop-filter: blur(16px);
+      background: rgba(8,5,18,.78); border-bottom: 1px solid rgba(255,46,147,.2);
+    }
+    #burger {
+      background: rgba(255,46,147,.1); border: 1px solid rgba(255,46,147,.38); color: #ff77c2;
+      width: 42px; height: 42px; border-radius: 12px; font-size: 18px; cursor: pointer;
+    }
+    .brand { flex: 1; min-width: 0; }
+    .brand h1 {
+      margin: 0; font-family: 'Orbitron', sans-serif; font-size: 13px; font-weight: 800; letter-spacing: 2px;
+      color: #fff; text-shadow: 0 0 14px rgba(255,46,147,.65);
+    }
+    .brand p { margin: 2px 0 0; font-size: 11px; color: #9a8fb8; letter-spacing: 1.5px; text-transform: uppercase; }
+    .badge {
+      border-radius: 999px; padding: 8px 12px; font-family: 'Orbitron', sans-serif; font-size: 9px; font-weight: 700; letter-spacing: 1.5px;
+      color: #00e5ff; border: 1px solid rgba(0,229,255,.4); background: rgba(0,229,255,.1);
+      box-shadow: 0 0 16px rgba(0,229,255,.18);
+    }
+    nav {
+      position: fixed; inset: 0 auto 0 0; width: 280px; padding: 22px 16px; z-index: 30;
+      background: rgba(10,6,22,.97); border-right: 1px solid rgba(255,46,147,.22);
+      transform: translateX(-110%); transition: .28s cubic-bezier(.2,.8,.2,1); backdrop-filter: blur(18px);
+    }
+    nav.open { transform: none; }
+    nav .logo {
+      font-family: 'Orbitron', sans-serif; font-size: 22px; font-weight: 900; letter-spacing: 3px; margin: 0 0 4px;
+      color: #fff; text-shadow: 0 0 14px #ff2e93, 0 0 28px rgba(168,85,247,.65);
+    }
+    nav .sub { color: #9a8fb8; font-size: 12px; margin: 0 0 22px; letter-spacing: 1px; }
+    nav a {
+      display: flex; gap: 10px; align-items: center; padding: 13px 14px; border-radius: 14px;
+      color: #a99ec7; cursor: pointer; margin-bottom: 8px; border: 1px solid transparent; transition: .2s;
+    }
+    nav a:hover { color: #fff; background: rgba(255,46,147,.08); }
+    nav a.on {
+      color: #ff77c2; background: rgba(255,46,147,.14); border-color: rgba(255,46,147,.32);
+      box-shadow: inset 3px 0 0 #00e5ff;
+    }
+    .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.6); opacity: 0; pointer-events: none; transition: .25s; z-index: 25; }
+    .scrim.on { opacity: 1; pointer-events: auto; }
+    main { padding: 18px 16px 100px; max-width: 520px; margin: 0 auto; }
+    .hid { display: none !important; }
+
+    .hero-name { text-align: center; margin: 8px 0 18px; position: relative; }
+    .hero-name .main-title { font-size: clamp(2.4rem, 12vw, 3.6rem); letter-spacing: 5px; }
+    .section-label {
+      font-family: 'Orbitron', sans-serif; font-size: 0.72rem; letter-spacing: 3px; color: #ff77c2;
+      text-align: center; margin-bottom: 16px; opacity: .95; position: relative;
+    }
+    .section-label::before, .section-label::after {
+      content: ''; position: absolute; top: 50%; width: 28px; height: 1px;
+      background: linear-gradient(90deg, transparent, #00e5ff);
+    }
+    .section-label::before { right: calc(50% + 72px); }
+    .section-label::after  { left: calc(50% + 72px); background: linear-gradient(90deg, #ff2e93, transparent); }
+
+    .card {
+      --angle: 0deg;
+      position: relative;
+      background: linear-gradient(155deg, rgba(24,12,46,.92), rgba(10,6,20,.96));
+      border: 1px solid rgba(255,46,147,.22);
+      border-radius: 22px; padding: 18px; margin-bottom: 14px;
+      box-shadow: 0 10px 34px rgba(0,0,0,.55), 0 0 26px rgba(139,92,246,.12);
+      overflow: hidden;
+    }
+    .card::before {
+      content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px;
+      background: conic-gradient(from var(--angle), transparent 0%, #ff2e93 15%, transparent 32%, #00e5ff 60%, transparent 78%);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+      animation: spin 4.5s linear infinite; z-index: 0; pointer-events: none;
+    }
+    @keyframes spin { to { --angle: 360deg; } }
+    .card > * { position: relative; z-index: 1; }
+    .kicker {
+      display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700;
+      letter-spacing: 2.5px; text-transform: uppercase; color: #00e5ff; margin-bottom: 8px;
+    }
+    .kicker::before {
+      content: ""; width: 8px; height: 8px; border-radius: 50%; background: #ff2e93;
+      box-shadow: 0 0 12px #ff2e93; animation: glowBreath 2s ease-in-out infinite alternate;
+    }
+    .big { font-family: 'Orbitron', sans-serif; font-size: 26px; font-weight: 900; margin: 4px 0 2px; letter-spacing: 1px; }
+    .run { color: #38f8b8; text-shadow: 0 0 18px rgba(56,248,184,.48); }
+    .stop { color: #ff5c8a; text-shadow: 0 0 18px rgba(255,92,138,.42); }
+    .meta { color: #b2a8cc; font-size: 14px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .chip {
+      border-radius: 14px; padding: 10px 12px; border: 1px solid rgba(168,85,247,.25);
+      background: rgba(124,58,237,.1); min-width: 130px; flex: 1;
+    }
+    .chip b { display: block; font-size: 11px; color: #968bb8; letter-spacing: 1px; margin-bottom: 4px; }
+    .chip span { font-weight: 700; word-break: break-all; color: #f5e8ff; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+    button.b {
+      padding: 14px 6px; border-radius: 14px; border: 1px solid rgba(168,85,247,.28);
+      background: rgba(124,58,237,.12); color: #f3e8ff; font-weight: 700;
+      font-family: 'Rajdhani', sans-serif; font-size: 14px; letter-spacing: 1.5px; cursor: pointer; transition: .2s;
+    }
+    button.b:hover { filter: brightness(1.15); transform: translateY(-1px); }
+    button.b:active { transform: scale(.97); }
+    .b.s {
+      border-color: rgba(56,248,184,.45);
+      background: linear-gradient(135deg, rgba(56,248,184,.22), rgba(0,229,255,.08));
+      color: #6effd2; box-shadow: 0 0 18px rgba(56,248,184,.18);
+    }
+    .b.t {
+      border-color: rgba(255,46,147,.42);
+      background: linear-gradient(180deg, rgba(255,46,147,.2), rgba(255,46,147,.06));
+      color: #ff99c8;
+    }
+    .b.r {
+      border-color: rgba(0,229,255,.42);
+      background: linear-gradient(180deg, rgba(0,229,255,.18), rgba(124,58,237,.08));
+      color: #8ceeff;
+    }
+    .console-wrap {
+      margin-top: 14px; border-radius: 16px; overflow: hidden;
+      border: 1px solid rgba(255,46,147,.24);
+      box-shadow: 0 0 24px rgba(124,58,237,.14);
+    }
+    .console-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; background: rgba(6,3,15,.72); border-bottom: 1px solid rgba(255,46,147,.16);
+    }
+    .dots { display: flex; gap: 6px; }
+    .dots i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+    .dots i:nth-child(1){background:#ff2e93} .dots i:nth-child(2){background:#fbbf24} .dots i:nth-child(3){background:#00e5ff}
+    .console-bar label { font-size: 12px; color: #a79ec2; display: flex; align-items: center; gap: 6px; }
+    pre#con {
+      margin: 0; padding: 14px; height: min(48vh, 420px); overflow: auto;
+      background: linear-gradient(180deg, #070412, #0d071d);
+      color: #a5f3fc; font: 12.5px/1.55 'JetBrains Mono', ui-monospace, monospace;
+      white-space: pre-wrap; word-break: break-word;
+    }
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+      color: #a79ec2; margin-bottom: 6px; font-weight: 700;
+    }
+    input, select {
+      width: 100%; padding: 14px; border-radius: 14px; border: 1px solid rgba(168,85,247,.28);
+      background: rgba(7,4,18,.65); color: #fff; font-size: 16px; font-family: 'Rajdhani', sans-serif; outline: none; transition: .2s;
+    }
+    input:focus, select:focus {
+      border-color: #ff2e93; box-shadow: 0 0 0 3px rgba(255,46,147,.16);
+    }
+    .save {
+      width: 100%; padding: 15px; border: none; border-radius: 50px; cursor: pointer;
+      font-family: 'Orbitron', sans-serif; font-size: 12px; font-weight: 800; letter-spacing: 2px; color: #fff;
+      background: linear-gradient(135deg, #ff2e93, #9333ea 55%, #00b8ff);
+      box-shadow: 0 0 24px rgba(255,46,147,.42); animation: btnPulse 2.6s ease-in-out infinite;
+    }
+    #msg, #msg2 { margin-top: 10px; min-height: 18px; font-weight: 700; color: #fde047; }
+    footer {
+      text-align: center; padding: 18px 12px 28px; color: #7e749c; font-size: 12px;
+      border-top: 1px solid rgba(255,46,147,.14);
+    }
+    footer a { color: #00e5ff; text-decoration: none; margin: 0 6px; }
+    footer .name {
+      font-family: 'Orbitron', sans-serif; font-weight: 900; letter-spacing: 2px;
+      color: #fff; text-shadow: 0 0 14px rgba(255,46,147,.65);
+    }
+    @media (max-width: 560px) {
+      .grid { grid-template-columns: 1fr; }
+      .badge { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stars-canvas"></canvas>
+  <div class="cursor-glow" id="cursorGlow"></div>
+  <div class="aurora"><span></span><span></span><span></span></div>
+
+  <!-- ENTRY -->
+  <section id="entry">
+    <div class="entry-inner">
+      <div class="logo-section">
+        <div class="logo-glow"></div>
+        <div class="main-title" data-text="RIDUU">RIDUU</div>
+        <div class="subtitle">PREMIUM TCP BOT</div>
+        <p class="tagline">Cyber Panel · Fast · Secure · Stylish</p>
+      </div>
+      <div class="entry-pills">
+        <span class="pill">TG @riduu69x</span>
+        <span class="pill">TT @riduuxyz</span>
+        <span class="pill">YT @riduu69x</span>
+      </div>
+      <button class="enter-btn" onclick="enterPanel()">ENTER PANEL</button>
+      <div class="entry-note">RIDUU · CLOUD &amp; LOCAL PANEL</div>
+    </div>
+  </section>
+
+  <!-- APP -->
+  <div id="app">
+    <header>
+      <button id="burger" onclick="toggleNav()" aria-label="menu">☰</button>
+      <div class="brand">
+        <h1 id="ttl">⚡ CONTROL PANEL</h1>
+        <p>RIDUU · Cyber Premium</p>
+      </div>
+      <div class="badge">LIVE</div>
+    </header>
+    <div class="scrim" id="scrim" onclick="toggleNav(false)"></div>
+    <nav id="nav">
+      <div class="logo">RIDUU</div>
+      <p class="sub">Premium TCP Bot Panel</p>
+      <a id="n-ctl" class="on" onclick="go('ctl')">⚡ Control Panel</a>
+      <a id="n-acc" onclick="go('acc')">👤 Accounts Entry</a>
+      <div style="margin-top:28px;padding:14px;border-radius:16px;border:1px solid rgba(255,46,147,.25);background:rgba(124,58,237,.12)">
+        <div style="font-size:11px;color:#9a8fb8;letter-spacing:1px;margin-bottom:8px">SOCIAL</div>
+        <div style="font-size:13px;line-height:1.75;color:#f5d0fe">
+          <div>TG · @riduu69x</div>
+          <div>TT · @riduuxyz</div>
+          <div>YT · @riduu69x</div>
+        </div>
+      </div>
+    </nav>
+    <main>
+      <section id="ctl">
+        <div class="hero-name">
+          <div class="logo-glow" style="width:240px;height:90px"></div>
+          <div class="main-title" data-text="RIDUU" style="font-size:clamp(2.2rem,11vw,3.2rem)">RIDUU</div>
+          <div class="subtitle" style="font-size:.8rem;letter-spacing:3px">OPERATOR DASHBOARD</div>
+        </div>
+        <div class="section-label">BOT CONTROL</div>
+        <div class="card">
+          <div class="kicker">Status</div>
+          <div id="st" class="big stop">STOPPED</div>
+          <div class="meta" id="who">কোনো account সেভ নেই</div>
+          <div class="row">
+            <div class="chip"><b>UPTIME</b><span id="up">0h 0m 0s</span></div>
+            <div class="chip"><b>CONFIG</b><span id="cfg">Region · Admin</span></div>
+          </div>
+          <div class="grid">
+            <button class="b s" onclick="act('start')">▶ START</button>
+            <button class="b t" onclick="act('stop')">■ STOP</button>
+            <button class="b r" onclick="act('restart')">↻ RESTART</button>
+          </div>
+          <div id="msg2"></div>
+          <div class="console-wrap">
+            <div class="console-bar">
+              <div class="dots"><i></i><i></i><i></i></div>
+              <label><input type="checkbox" id="autoscroll" checked onchange="auto=this.checked"> Auto-scroll</label>
+              <button class="b" style="padding:6px 10px;font-size:12px" onclick="act('clear')">CLEAR</button>
+            </div>
+            <pre id="con"></pre>
+          </div>
+        </div>
+      </section>
+      <section id="acc" class="hid">
+        <div class="hero-name">
+          <div class="main-title" data-text="RIDUU" style="font-size:clamp(2rem,10vw,2.8rem)">RIDUU</div>
+          <div class="subtitle" style="font-size:.75rem">ACCOUNT ENTRY</div>
+        </div>
+        <div class="section-label">CREDENTIALS</div>
+        <div class="card">
+          <div class="kicker">Save Config</div>
+          <div class="field"><label>Nickname</label><input id="nick" placeholder="Bot display name"></div>
+          <div class="field"><label>UID</label><input id="uid" placeholder="Free Fire UID" inputmode="numeric"></div>
+          <div class="field"><label>Password</label><input id="pw" type="password" placeholder="Account password / token"></div>
+          <div class="field"><label>Region</label><select id="region"></select></div>
+          <div class="field"><label>Admin UID</label><input id="admin" placeholder="Admin UID" inputmode="numeric"></div>
+          <button class="save" onclick="save()">SAVE CONFIGURATION</button>
+          <div id="msg"></div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      by <span class="name">RIDUU</span> · riduuxyz
+      <div style="margin-top:6px">
+        <a href="https://t.me/riduuxyz" target="_blank">@riduuxyz</a>
+        <a href="https://t.me/riduu69x" target="_blank">@riduu69x</a>
+        <a href="https://youtube.com/@riduu69x" target="_blank">YouTube</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // Stars
+    (function(){
+      const c = document.getElementById('stars-canvas'), x = c.getContext('2d');
+      let w, h, stars;
+      function resize(){ w = c.width = innerWidth; h = c.height = innerHeight;
+        stars = Array.from({length: Math.min(160, Math.floor(w*h/9000))}, () => ({
+          x: Math.random()*w, y: Math.random()*h, r: Math.random()*1.4+.2, a: Math.random(), s: Math.random()*0.02+0.005
+        }));
+      }
+      function draw(){
+        x.clearRect(0,0,w,h);
+        for(const s of stars){
+          s.a += s.s; if(s.a > 1 || s.a < 0) s.s *= -1;
+          x.beginPath(); x.fillStyle = `rgba(225,195,255,${0.25+Math.abs(s.a)*0.55})`;
+          x.arc(s.x,s.y,s.r,0,Math.PI*2); x.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+      addEventListener('resize', resize); resize(); draw();
+    })();
+
+    // Cursor glow
+    const glow = document.getElementById('cursorGlow');
+    addEventListener('pointermove', e => { glow.style.left = e.clientX+'px'; glow.style.top = e.clientY+'px'; }, {passive:true});
+
+    const $=i=>document.getElementById(i); let next=0, auto=true;
+    function enterPanel(){ $('entry').classList.add('hide'); $('app').classList.add('show'); }
+    function toggleNav(force){
+      const n=$('nav'), s=$('scrim');
+      const open = force===undefined ? !n.classList.contains('open') : !!force;
+      n.classList.toggle('open', open); s.classList.toggle('on', open);
+    }
+    function go(p){
+      for(const x of ['ctl','acc']){ $(x).classList.toggle('hid', x!==p); $('n-'+x).classList.toggle('on', x===p); }
+      $('ttl').textContent = p==='ctl' ? '⚡ CONTROL PANEL' : '⚡ ACCOUNTS ENTRY';
+      toggleNav(false);
+    }
+    async function api(p,b){
+      const r = await fetch('/api/'+p, b ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(b)} : {method:'POST', body:'{}'});
+      return r.json();
+    }
+    async function act(a){ const r=await api(a); $('msg2').textContent=r.msg||''; if(a==='clear') $('con').textContent=''; tick(); }
+    async function save(){
+      const r=await api('account',{nickname:$('nick').value,uid:$('uid').value,password:$('pw').value,region:$('region').value,admin_uid:$('admin').value});
+      $('msg').textContent=r.msg||'Saved'; $('pw').value=''; tick();
+    }
+    function fmt(s){ s=Math.max(0,s|0); return Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m '+s%60+'s'; }
+    async function tick(){
+      try{
+        const s = await (await fetch('/api/status')).json();
+        $('st').textContent = s.running ? 'RUNNING' : 'STOPPED';
+        $('st').className = 'big ' + (s.running ? 'run' : 'stop');
+        $('up').textContent = fmt(s.uptime);
+        $('who').textContent = s.uid ? ((s.nickname||'Bot')+' · '+s.uid) : 'কোনো account সেভ নেই';
+        $('cfg').textContent = 'Region: '+(s.region||'BD')+'  ·  Admin: '+(s.admin_uid||'—');
+        const rg=$('region');
+        if(!rg.options.length && s.regions){ s.regions.forEach(r=>rg.add(new Option(r,r))); rg.value=s.region||'BD'; $('admin').value=s.admin_uid||''; }
+        if(!$('uid').value && s.uid){ $('uid').value=s.uid; $('nick').value=s.nickname||''; }
+        const l = await (await fetch('/api/logs?since='+next)).json();
+        if(l.reset){ next=0; $('con').textContent=''; }
+        if(l.lines && l.lines.length){
+          const c=$('con'); if(next===0) c.textContent='';
+          c.textContent += l.lines.join('\n')+'\n';
+          if(c.textContent.length>200000) c.textContent=c.textContent.slice(-100000);
+          if(auto) c.scrollTop=c.scrollHeight;
+        }
+        next=l.next;
+      }catch(e){}
+    }
+    setInterval(tick, 1000); tick();
+  </script>
+</body>
+</html>
