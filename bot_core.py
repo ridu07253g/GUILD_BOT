@@ -3456,7 +3456,7 @@ async def TcPChaT(ip, port, AutHToKen, key, iv, ready_event, region,
                                 ) as r:
                                     if r.status == 200:
                                         answer = (await r.text()).strip()
-                                        msg = f"[B][C][FFFFFF]🤖Zᴀʀᴀ ᴇʀ উত্তর:\n\n[FFFFFF]{answer}"
+                                        msg = f"[B][C][FFFFFF]🤖Zᴀʀᴀ ᴇʀ উত্তর:\n\n[FFFFFF]{reply}"
                                     else:
                                         msg = f"[B][C][FF0000]❌ Eʀʀᴏʀ ᴄᴏᴅᴇ {r.status}"
                         except Exception as e:
