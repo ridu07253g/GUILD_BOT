@@ -102,7 +102,7 @@ ADMIN_LIST = [
 ]
 ADMIN_UIDS = {u: g for u, g in ADMIN_LIST if u}
 
-admin_uid = next(iter(ADMIN_UIDS), "2678598314")   # প্রধান অ্যাডমিন/owner (পুরোনো কোডের জন্য)
+admin_uid = next(iter(ADMIN_UIDS), "19468427577")   # প্রধান অ্যাডমিন/owner (পুরোনো কোডের জন্য)
 
 
 def is_admin_uid(check_uid):
