@@ -8,6 +8,7 @@ import time
 import sys
 import os
 import json
+import re
 
 try:
     from cfonts import render
@@ -18,6 +19,18 @@ except Exception:
 import  core as login_engine
 import random
 
+def clean_ai_reply(text: str) -> str:
+    text = str(text).strip()
+    text = re.sub(
+        r"^\s*(?:i['’]?m|i\s+am|am)\s+riduu69x['’]?s\s+ai[!.,:\-\s]*",
+        "",
+        text,
+        flags=re.IGNORECASE,
+    )
+    text = text.lstrip()
+    if text:
+        text = text[0].upper() + text[1:]
+    return text.strip()
 
 
 
@@ -3447,19 +3460,25 @@ async def TcPChaT(ip, port, AutHToKen, key, iv, ready_event, region,
                         await safe_send_message(
                             XX, "[B][C][FFFFFF]🤖 Zᴀʀᴀ ভাবছে...",
                             uid, chat_id, key, iv
-                        )
-                        try:
+                                                try:
                             async with aiohttp.ClientSession() as session:
                                 async with session.get(
                                     f"https://zara-ai-by-riduu-shofi-codex.vercel.app/gem?text={question}",
                                     timeout=aiohttp.ClientTimeout(total=15)
                                 ) as r:
                                     if r.status == 200:
-                                        answer = (await r.text()).strip()
-                                        msg = f"[B][C][FFFFFF]🤖Zᴀʀᴀ ᴇʀ উত্তর:\n\n[FFFFFF]{reply}"
+                                        raw = (await r.text()).strip()
+                                        try:
+                                            data = json.loads(raw)
+                                            answer = data.get("reply", raw) if isinstance(data, dict) else raw
+                                        except Exception:
+                                            answer = raw
+                                        answer = clean_ai_reply(answer)
+                                        msg = f"[B][C][FFFFFF]🤖 ZARA ER উত্তর:\n\n[FFFFFF]{answer}"
                                     else:
                                         msg = f"[B][C][FF0000]❌ Eʀʀᴏʀ ᴄᴏᴅᴇ {r.status}"
                         except Exception as e:
+
                             msg = f"[B][C][FF0000]❌ Error: {e}"
                         P = await SEndMsG(XX, msg, uid, chat_id, key, iv)
                         await SEndPacKeT(whisper_writer, online_writer, 'ChaT', P)
