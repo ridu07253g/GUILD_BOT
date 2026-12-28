@@ -96,9 +96,9 @@ region = None
 # খালি ("") রাখা স্লট বাদ পড়ে যাবে, দরকার হলে UID বসিয়ে দিন
 # ═══════════════════════════════════════════════════════════════
 ADMIN_LIST = [
-    ("2163638507", "male"),   # ⚠️ Admin 1 (প্রধান/owner)
+    ("19468427577", "male"),   # ⚠️ Admin 1 (প্রধান/owner)
     ("13424165613", "female"),              # ⚠️ Admin 2 — UID বসালেই একটিভ হবে
-    ("", "male"),              # ⚠️ Admin 3 — UID বসালেই একটিভ হবে
+    ("2678598314", "male"),              # ⚠️ Admin 3 — UID বসালেই একটিভ হবে
 ]
 ADMIN_UIDS = {u: g for u, g in ADMIN_LIST if u}
 
@@ -2260,13 +2260,13 @@ async def TcPChaT(ip, port, AutHToKen, key, iv, ready_event, region,
 [C][B][F8F8FF]│ ✦ 1, 2, 3... [00BFFF]» Nᴜᴍʙᴇʀ Eᴍᴏᴛᴇ
 [B][C][9370DB]╚════════════╝"""
 
-                    h5 = """[B][C][FFA500]╔══ Cʜᴀᴛ 1 ══╗
+                    h5 = """[B][C][FFA500]╔══ Cʜᴀᴛ1 ══╗
 [C][B][FFFACD]│ ✦ /love <name> [FF1493]» Vᴀʟᴏʙᴀsʜᴀ
 [C][B][FFFACD]│ ✦ /praisa <name> [FF1493]» Pʀᴏsʜᴏɴsʜᴀ
 [C][B][FFFACD]│ ✦ /gali <name> [FF1493]» Mᴏᴊᴀʀ Kᴏᴛʜᴀ
 [C][B][FFFACD]│ ✦ /rt <name> [FF1493]» Rᴏᴀsᴛ
 [C][B][FFFACD]│ ✦ /later <name> [FF1493]» Lᴏᴠᴇ Lᴇᴛᴛᴇʀ
-[C][B][FFFACD]│ ✦ /sadlater <name> [FF1493]» Sᴀᴅ Lᴇᴛᴛᴇʀ
+[C][B][FFFACD]│ ✦ /sadlater <name> [FF1493]»Sᴀᴅ Lᴇᴛᴛᴇʀ
 [B][C][FFA500]╚═════════════╝"""
 
                     h6 = """[B][C][00BFFF]╔══ Cʜᴀᴛ 2 ══╗
@@ -2285,7 +2285,7 @@ async def TcPChaT(ip, port, AutHToKen, key, iv, ready_event, region,
 [C][B][FFF0F5]│ ✦ /info <uid> [32CD32]» Pʟᴀʏᴇʀ Iɴғᴏ
 [C][B][FFF0F5]│ ✦ /check <uid> [32CD32]» Sᴛᴀᴛᴜs
 [C][B][FFF0F5]│ ✦ /status [32CD32]» Bᴏᴛ Sᴛᴀᴛᴜs
-[C][B][FFF0F5]│ ✦ /ai <text> [32CD32]» Aɪ Cʜᴀᴛ
+[C][B][FFF0F5]│ ✦ /gf <chat> [32CD32]» Zᴀʀᴀ Aɪ
 [C][B][FFF0F5]│ ✦ /ridu [32CD32]» Eᴍᴏᴛᴇ Mᴇɴᴜ
 [C][B][FFF0F5]│ ✦ /help [32CD32]» Eɪ Mᴇɴᴜ
 [B][C][FF69B4]╚═══════════╝"""
@@ -3439,28 +3439,28 @@ async def TcPChaT(ip, port, AutHToKen, key, iv, ready_event, region,
                             )
 
                 # ═══════════════════════════════════════════════
-                # /ai <question>
+                # gf zara
                 # ═══════════════════════════════════════════════
-                elif inPuTMsG.strip().startswith('/ai '):
+                elif inPuTMsG.strip().startswith('/gf '):
                     question = inPuTMsG.strip()[4:].strip()
                     if question:
                         await safe_send_message(
-                            XX, "[B][C][FFFFFF]🤖 AI ভাবছে...",
+                            XX, "[B][C][FFFFFF]🤖 Zᴀʀᴀ ভাবছে...",
                             uid, chat_id, key, iv
                         )
                         try:
                             async with aiohttp.ClientSession() as session:
                                 async with session.get(
-                                    f"https://9x-ai.vercel.app/ask?key=SUMON9X&message={question}",
+                                    f"https://zara-ai-by-riduu-shofi-codex.vercel.app/gem?text={question}",
                                     timeout=aiohttp.ClientTimeout(total=15)
                                 ) as r:
                                     if r.status == 200:
                                         answer = (await r.text()).strip()
-                                        msg = f"[B][C][FFFFFF]🤖 AI উত্তর:\n\n[FFFFFF]{answer}"
+                                        msg = f"[B][C][FFFFFF]🤖Zᴀʀᴀ ᴇʀ উত্তর:\n\n[FFFFFF]{answer}"
                                     else:
-                                        msg = f"[B][C][FF0000]❌ AI ত্রুটি: {r.status}"
+                                        msg = f"[B][C][FF0000]❌ Eʀʀᴏʀ ᴄᴏᴅᴇ {r.status}"
                         except Exception as e:
-                            msg = f"[B][C][FF0000]❌ ত্রুটি: {e}"
+                            msg = f"[B][C][FF0000]❌ Error: {e}"
                         P = await SEndMsG(XX, msg, uid, chat_id, key, iv)
                         await SEndPacKeT(whisper_writer, online_writer, 'ChaT', P)
 
