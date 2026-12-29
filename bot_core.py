@@ -3460,7 +3460,8 @@ async def TcPChaT(ip, port, AutHToKen, key, iv, ready_event, region,
                         await safe_send_message(
                             XX, "[B][C][FFFFFF]🤖 Zᴀʀᴀ ভাবছে...",
                             uid, chat_id, key, iv
-                                                try:
+                        )
+                        try:
                             async with aiohttp.ClientSession() as session:
                                 async with session.get(
                                     f"https://zara-ai-by-riduu-shofi-codex.vercel.app/gem?text={question}",
@@ -3478,10 +3479,10 @@ async def TcPChaT(ip, port, AutHToKen, key, iv, ready_event, region,
                                     else:
                                         msg = f"[B][C][FF0000]❌ Eʀʀᴏʀ ᴄᴏᴅᴇ {r.status}"
                         except Exception as e:
-
                             msg = f"[B][C][FF0000]❌ Error: {e}"
                         P = await SEndMsG(XX, msg, uid, chat_id, key, iv)
                         await SEndPacKeT(whisper_writer, online_writer, 'ChaT', P)
+
 
                 # ═══════════════════════════════════════════════
                 # /mth <expr>
