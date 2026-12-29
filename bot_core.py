@@ -9,6 +9,15 @@ import sys
 import os
 import json
 import re
+from urllib.parse import quote
+
+prompt = (
+    f"Short reply only (1-2 lines, max 120 chars). "
+    f"You are Riduu's AI. "
+    f"If asked who made/created you, reply: Riduu banaise. "
+    f"User: {question}"
+)
+url = f"https://zara-ai-by-riduu-shofi-codex.vercel.app/gem?text={quote(prompt)}"
 
 try:
     from cfonts import render
@@ -3461,10 +3470,16 @@ async def TcPChaT(ip, port, AutHToKen, key, iv, ready_event, region,
                             XX, "[B][C][FFFFFF]🤖 Zᴀʀᴀ ভাবছে...",
                             uid, chat_id, key, iv
                         )
+                        prompt = (
+                            f"Short reply only (1-2 lines, max 120 chars). "
+                            f"You are Riduu's AI. "
+                            f"If asked who made/created you, reply: Riduu banaise. "
+                            f"User: {question}"
+                        )
                         try:
                             async with aiohttp.ClientSession() as session:
                                 async with session.get(
-                                    f"https://zara-ai-by-riduu-shofi-codex.vercel.app/gem?text={question}",
+                                    f"https://zara-ai-by-riduu-shofi-codex.vercel.app/gem?text={quote(prompt)}",
                                     timeout=aiohttp.ClientTimeout(total=15)
                                 ) as r:
                                     if r.status == 200:
@@ -3475,13 +3490,14 @@ async def TcPChaT(ip, port, AutHToKen, key, iv, ready_event, region,
                                         except Exception:
                                             answer = raw
                                         answer = clean_ai_reply(answer)
-                                        msg = f"[B][C][FFFFFF]🤖 ZARA ER উত্তর:\n\n[FFFFFF]{answer}"
+                                        msg = f"[B][C][FFFFFF]•\n\n[FFFFFF]{answer}"
                                     else:
                                         msg = f"[B][C][FF0000]❌ Eʀʀᴏʀ ᴄᴏᴅᴇ {r.status}"
                         except Exception as e:
                             msg = f"[B][C][FF0000]❌ Error: {e}"
                         P = await SEndMsG(XX, msg, uid, chat_id, key, iv)
                         await SEndPacKeT(whisper_writer, online_writer, 'ChaT', P)
+
 
 
                 # ═══════════════════════════════════════════════
