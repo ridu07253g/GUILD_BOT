@@ -11,13 +11,6 @@ import json
 import re
 from urllib.parse import quote
 
-prompt = (
-    f"Short reply only (1-2 lines, max 120 chars). "
-    f"You are Riduu's AI. "
-    f"If asked who made/created you, reply: Riduu banaise. "
-    f"User: {question}"
-)
-url = f"https://zara-ai-by-riduu-shofi-codex.vercel.app/gem?text={quote(prompt)}"
 
 try:
     from cfonts import render
